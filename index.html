@@ -1,0 +1,711 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>StreamFlix | Watch Anything</title>
+
+<style>
+:root {
+  --red: #e50914;
+  --bg: #090909;
+  --panel: #171717;
+  --muted: #aaa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(10,10,10,.97);
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #292929;
+}
+
+.logo {
+  color: var(--red);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.profile {
+  background: #252525;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 30px;
+  padding: 9px 13px;
+}
+
+nav {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 12px 15px;
+  background: #101010;
+}
+
+nav button {
+  white-space: nowrap;
+  border: 1px solid #333;
+  background: #202020;
+  color: white;
+  border-radius: 20px;
+  padding: 9px 15px;
+}
+
+nav button.active {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.hero {
+  min-height: 350px;
+  padding: 25px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  background:
+    linear-gradient(0deg,#090909 0%,transparent 100%),
+    linear-gradient(90deg,rgba(0,0,0,.8),transparent),
+    url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200")
+    center/cover;
+}
+
+.hero h1 {
+  font-size: clamp(30px,8vw,48px);
+  margin: 0 0 10px;
+}
+
+.hero p {
+  color: #ddd;
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+.btn {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 5px 5px 5px 0;
+}
+
+.primary {
+  background: var(--red);
+  color: white;
+}
+
+.secondary {
+  background: #333;
+  color: white;
+}
+
+.search-wrap {
+  padding: 15px;
+}
+
+#search {
+  width: 100%;
+  background: #1c1c1c;
+  border: 1px solid #444;
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.section-title {
+  margin: 22px 15px 13px;
+  font-size: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  padding: 0 15px;
+}
+
+.card {
+  background: var(--panel);
+  border-radius: 9px;
+  overflow: hidden;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+  background: #222;
+}
+
+.card-info {
+  padding: 10px;
+}
+
+.card h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  margin-top: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #303030;
+}
+
+.premium {
+  background: #9a6b12;
+  color: white;
+}
+
+#player {
+  display: none;
+  padding: 15px;
+  background: #151515;
+}
+
+#player video {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  background: black;
+  border-radius: 8px;
+}
+
+#player h2 {
+  font-size: 19px;
+}
+
+#player p {
+  color: #aaa;
+  line-height: 1.5;
+}
+
+#empty {
+  display: none;
+  text-align: center;
+  padding: 35px;
+  color: #aaa;
+}
+
+.panel {
+  display: none;
+  margin: 15px;
+  padding: 18px;
+  background: #191919;
+  border: 1px solid #333;
+  border-radius: 9px;
+}
+
+.panel input, .panel select, .panel textarea {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  background: #252525;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+.panel textarea {
+  min-height: 75px;
+}
+
+footer {
+  padding: 35px 15px;
+  margin-top: 30px;
+  border-top: 1px solid #292929;
+  color: #888;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+@media(min-width:700px) {
+  .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .hero { min-height: 430px; padding: 45px; }
+  .card img { height: 190px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">STREAMFLIX</div>
+  <button class="profile" onclick="openProfile()">
+    👤 <span id="username">Sign in</span>
+  </button>
+</header>
+
+<nav id="navigation">
+  <button class="active" onclick="setCategory('All',this)">Home</button>
+  <button onclick="setCategory('Movie',this)">Movies</button>
+  <button onclick="setCategory('Series',this)">Series</button>
+  <button onclick="setCategory('Video',this)">Videos</button>
+  <button onclick="setCategory('Watchlist',this)">My List</button>
+  <button onclick="openAdmin()">Admin</button>
+</nav>
+
+<section class="hero">
+  <span style="color:#ff4545;font-weight:bold">
+    STREAMFLIX ORIGINAL
+  </span>
+  <h1>Entertainment<br>Without Limits.</h1>
+  <p>
+    Discover movies, series and amazing videos.
+    Your entertainment starts here.
+  </p>
+  <div>
+    <button class="btn primary" onclick="playFeatured()">
+      ▶ Watch Now
+    </button>
+    <button class="btn secondary" onclick="setCategory('All')">
+      Explore
+    </button>
+  </div>
+</section>
+
+<div class="search-wrap">
+  <input id="search" type="search"
+    placeholder="🔍 Search movies, series and videos..."
+    oninput="render()">
+</div>
+
+<section id="player">
+  <button class="btn secondary" onclick="closePlayer()">
+    ✕ Close
+  </button>
+  <video id="videoPlayer" controls playsinline></video>
+  <h2 id="playerTitle"></h2>
+  <p id="playerDescription"></p>
+  <button class="btn secondary" onclick="saveCurrent()">
+    ♡ Add to My List
+  </button>
+</section>
+
+<h2 class="section-title" id="sectionHeading">
+  🔥 Trending on StreamFlix
+</h2>
+
+<div class="grid" id="catalogue"></div>
+<div id="empty">No videos found. Try another search.</div>
+
+<section class="panel" id="profilePanel">
+  <h2>Your Account</h2>
+  <p id="accountStatus">You are browsing as a guest.</p>
+  <input id="accountName" placeholder="Enter your display name">
+  <button class="btn primary" onclick="signIn()">Sign in</button>
+  <button class="btn secondary" onclick="signOut()">Sign out</button>
+  <hr style="border-color:#333">
+  <h3>Membership</h3>
+  <p id="membership">Free membership</p>
+  <button class="btn primary" onclick="upgradeDemo()">
+    Try Premium Demo
+  </button>
+  <p style="font-size:11px;color:#aaa">
+    Demo only. No payment is collected.
+  </p>
+  <button class="btn secondary" onclick="closePanels()">Close</button>
+</section>
+
+<section class="panel" id="adminPanel">
+  <h2>Admin Dashboard</h2>
+  <p style="color:#aaa">
+    Add your own licensed video content to this browser's catalogue.
+  </p>
+
+  <input id="adminTitle" placeholder="Video title">
+
+  <select id="adminCategory">
+    <option value="Movie">Movie</option>
+    <option value="Series">Series</option>
+    <option value="Video">Video</option>
+  </select>
+
+  <input id="adminImage" placeholder="Poster image URL">
+
+  <input id="adminURL" placeholder="Playable video URL (.mp4)">
+
+  <textarea id="adminDescription"
+    placeholder="Video description"></textarea>
+
+  <select id="adminAccess">
+    <option value="Free">Free</option>
+    <option value="Premium">Premium</option>
+  </select>
+
+  <button class="btn primary" onclick="addContent()">
+    + Publish Content
+  </button>
+
+  <button class="btn secondary" onclick="closePanels()">
+    Close
+  </button>
+</section>
+
+<footer>
+  <div class="logo">STREAMFLIX</div>
+  Movies · Series · Videos
+  <br>
+  © 2026 StreamFlix. All rights reserved.
+  <br>
+  Only watch content you have permission to access.
+</footer>
+
+<script>
+const sampleVideos = [
+  {
+    id: 1,
+    title: "Beautiful Nature",
+    category: "Movie",
+    description: "Explore beautiful scenes from nature.",
+    image: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600",
+    url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    access: "Free"
+  },
+  {
+    id: 2,
+    title: "Ocean Adventure",
+    category: "Series",
+    description: "Discover the wonders of the ocean.",
+    image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=600",
+    url: "https://www.w3schools.com/html/mov_bbb.mp4",
+    access: "Premium"
+  },
+  {
+    id: 3,
+    title: "Mountain World",
+    category: "Movie",
+    description: "Explore incredible mountain landscapes.",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
+    url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    access: "Free"
+  },
+  {
+    id: 4,
+    title: "City Life",
+    category: "Video",
+    description: "Experience the energy of the city.",
+    image: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600",
+    url: "https://www.w3schools.com/html/mov_bbb.mp4",
+    access: "Free"
+  },
+  {
+    id: 5,
+    title: "The Green Planet",
+    category: "Series",
+    description: "Discover the beauty of our planet.",
+    image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=600",
+    url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    access: "Premium"
+  },
+  {
+    id: 6,
+    title: "The Journey",
+    category: "Video",
+    description: "A short adventure for everyone.",
+    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600",
+    url: "https://www.w3schools.com/html/mov_bbb.mp4",
+    access: "Free"
+  }
+];
+
+function read(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+let videos = read("sf_videos", sampleVideos);
+let watchlist = read("sf_watchlist", []);
+let user = read("sf_user", null);
+let premium = read("sf_premium", false);
+let category = "All";
+let currentVideo = null;
+
+function persist() {
+  localStorage.setItem("sf_videos", JSON.stringify(videos));
+  localStorage.setItem("sf_watchlist", JSON.stringify(watchlist));
+  localStorage.setItem("sf_user", JSON.stringify(user));
+  localStorage.setItem("sf_premium", JSON.stringify(premium));
+}
+
+function render() {
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  let filtered = videos.filter(v => {
+    const matchesSearch =
+      v.title.toLowerCase().includes(search) ||
+      v.description.toLowerCase().includes(search) ||
+      v.category.toLowerCase().includes(search);
+
+    const matchesCategory =
+      category === "All" ||
+      category === v.category ||
+      (category === "Watchlist" && watchlist.includes(v.id));
+
+    return matchesSearch && matchesCategory;
+  });
+
+  document.getElementById("sectionHeading").textContent =
+    category === "All" ? "🔥 Trending on StreamFlix" :
+    category === "Watchlist" ? "♡ My Watchlist" :
+    category + " Collection";
+
+  const grid = document.getElementById("catalogue");
+  grid.innerHTML = "";
+
+  filtered.forEach(movie => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.src = movie.image;
+    img.alt = movie.title;
+    img.loading = "lazy";
+
+    const info = document.createElement("div");
+    info.className = "card-info";
+
+    const title = document.createElement("h3");
+    title.textContent = movie.title;
+
+    const details = document.createElement("p");
+    details.textContent = movie.category + " · " + movie.access;
+
+    const tag = document.createElement("span");
+    tag.className = "tag " +
+      (movie.access === "Premium" ? "premium" : "");
+    tag.textContent = movie.access === "Premium"
+      ? "★ PREMIUM" : "FREE";
+
+    info.append(title, details, tag);
+    card.append(img, info);
+
+    card.addEventListener("click", () => playMovie(movie.id));
+    grid.appendChild(card);
+  });
+
+  document.getElementById("empty").style.display =
+    filtered.length ? "none" : "block";
+}
+
+function setCategory(value, button) {
+  category = value;
+
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  if (button) button.classList.add("active");
+
+  render();
+  closePanels();
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function playMovie(id) {
+  const movie = videos.find(v => v.id === id);
+  if (!movie) return;
+
+  if (movie.access === "Premium" && !premium) {
+    alert("This is Premium content. Sign in and activate the Premium demo to try it.");
+    openProfile();
+    return;
+  }
+
+  currentVideo = movie;
+
+  const player = document.getElementById("player");
+  const video = document.getElementById("videoPlayer");
+
+  document.getElementById("playerTitle").textContent = movie.title;
+  document.getElementById("playerDescription").textContent =
+    movie.description;
+
+  player.style.display = "block";
+  video.src = movie.url;
+  video.load();
+
+  player.scrollIntoView({behavior: "smooth"});
+  video.play().catch(() => {});
+}
+
+function playFeatured() {
+  const first = videos.find(v => v.access === "Free");
+  if (first) playMovie(first.id);
+}
+
+function closePlayer() {
+  const video = document.getElementById("videoPlayer");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+
+  document.getElementById("player").style.display = "none";
+  currentVideo = null;
+}
+
+function saveCurrent() {
+  if (!currentVideo) return;
+
+  if (watchlist.includes(currentVideo.id)) {
+    alert("Already in your watchlist!");
+    return;
+  }
+
+  watchlist.push(currentVideo.id);
+  persist();
+  alert("Added to your watchlist!");
+  render();
+}
+
+function openProfile() {
+  closePanels();
+  document.getElementById("profilePanel").style.display = "block";
+
+  document.getElementById("accountStatus").textContent =
+    user ? "Signed in as " + user : "You are browsing as a guest.";
+
+  document.getElementById("membership").textContent =
+    premium ? "Premium Demo Active" : "Free membership";
+}
+
+function signIn() {
+  const name = document.getElementById("accountName")
+    .value.trim();
+
+  if (!name) {
+    alert("Please enter your display name.");
+    return;
+  }
+
+  user = name;
+  persist();
+  updateHeader();
+  openProfile();
+}
+
+function signOut() {
+  user = null;
+  premium = false;
+  persist();
+  updateHeader();
+  openProfile();
+}
+
+function upgradeDemo() {
+  if (!user) {
+    alert("Please enter a display name first.");
+    return;
+  }
+
+  premium = true;
+  persist();
+  openProfile();
+  alert("Premium demo activated!");
+}
+
+function updateHeader() {
+  document.getElementById("username").textContent =
+    user ? user : "Sign in";
+}
+
+function openAdmin() {
+  closePanels();
+  document.getElementById("adminPanel").style.display = "block";
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function closePanels() {
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("profilePanel").style.display = "none";
+}
+
+function addContent() {
+  const title = document.getElementById("adminTitle").value.trim();
+  const image = document.getElementById("adminImage").value.trim();
+  const url = document.getElementById("adminURL").value.trim();
+  const description = document.getElementById("adminDescription")
+    .value.trim();
+
+  const categoryValue =
+    document.getElementById("adminCategory").value;
+
+  const access =
+    document.getElementById("adminAccess").value;
+
+  if (!title || !image || !url || !description) {
+    alert("Please complete all content fields.");
+    return;
+  }
+
+  if (!/^https?:\/\//i.test(image) ||
+      !/^https?:\/\//i.test(url)) {
+    alert("Please enter valid HTTP or HTTPS URLs.");
+    return;
+  }
+
+  videos.push({
+    id: Date.now(),
+    title,
+    category: categoryValue,
+    description,
+    image,
+    url,
+    access
+  });
+
+  persist();
+
+  ["adminTitle","adminImage","adminURL","adminDescription"]
+    .forEach(id => document.getElementById(id).value = "");
+
+  alert("Content added to this browser!");
+  category = "All";
+  render();
+  closePanels();
+}
+
+updateHeader();
+render();
+</script>
+
+</body>
+</html>
